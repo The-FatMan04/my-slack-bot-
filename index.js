@@ -1,6 +1,5 @@
 require("dotenv").config();
 const { App } = require("@slack/bolt");
-const axios = require("axios"); 
 
 const app = new App({
   token: process.env.SLACK_BOT_TOKEN,
@@ -8,11 +7,13 @@ const app = new App({
   socketMode: true
 });
 
-app.command("/dsb-ping", async ({ command, ack, respond }) => {
-  const start = Date.now();
+app.logger.setLevel('debug');
+
+// ONLY ONE COMMAND TO START
+app.command("/dsb-test", async ({ command, ack, respond }) => {
   await ack();
-  const latency = Date.now() - start;
-  await respond({ text: `Pong!\nLatency: ${latency}ms` });
+  console.log(" ^z  HIT: /dsb-test received!");
+  await respond({ text: "Fresh start works!", response_type: "ephemeral" });
 });
 
 app.command("/dsb-help", async ({ ack, respond }) => {
@@ -23,28 +24,45 @@ app.command("/dsb-help", async ({ ack, respond }) => {
 });
 
 app.command("/dsb-catfact", async ({ ack, respond }) => {
-  await ack();
+await ack();
   try {
-    const response = await axios.get("https://catfact.ninja/fact");
-    await respond({ text: `🐱 *Cat Fact:*\n${response.data.fact}` });
-  } catch (err) {
-    await respond({ text: "Failed to fetch a cat fact." });
+    const res = await fetch("https://catfact.ninja/fact");
+    const data = await res.json();
+    await respond({ text: ` ^=^p  **Fact:** ${data.fact}`, response_type: "in_channel" });
+  } catch (error) {
+    console.error(error);
+    await respond({ text: " ^}^l Couldn't grab a cat fact right now!", response_type: "ephemeral" });
   }
 });
 
 app.command("/dsb-joke", async ({ ack, respond }) => {
-    await ack();
-    try {
-        const response = await axios.get("https://official-joke-api.appspot.com/random_joke");
-        await respond({
-            text: `😂 *Joke:*\n${response.data.setup}\n\n_...${response.data.punchline}_`
-        });
-    } catch (err) {
-        await respond({ text: "Failed to fetch a joke." });
-    }
+await ack();
+  try {
+    const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+    const data = await res.json();
+    await respond({
+      text: ` ^=^x^b **${data.setup}**\n\n*${data.punchline}*`,
+      response_type: "in_channel"
+    });
+  } catch (error) {
+    console.error(error);
+    await respond({ text: " ^=^n^r Couldn't think of a joke right now.", response_type: "ephemeral" });
+  }
+});
+
+app.command("/whoami", async ({ command, ack, respond }) => {
+  await ack();
+  await respond({
+    text: ` ^=^u   ^o ^`^m ^y^b  ^o **User Report:**\n ^`  **Username:** ${command.user_name}\n ^`  **User ID:** ${command.user_id}\n ^`  **Channel:** #${co>
+    response_type: "ephemeral"
+  });
+});
+
+app.message("hello", async ({ message, say }) => {
+  await say(` ^=^q^k Hey there <@${message.user}>! Welcome to the channel!`);
 });
 
 (async () => {
   await app.start();
-  console.log("bot is running!");
+  console.log(" ^z  Bot is freshly deployed and running!");
 })();
